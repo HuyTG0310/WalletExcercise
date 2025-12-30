@@ -1,0 +1,126 @@
+<div class="modal fade" id="depositModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white rounded-4">
+
+            <div class="modal-header border-0">
+                <h5 class="modal-title">Deposit Money</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Amount ($)</label>
+                    <input @onkeydown="(e) => HandleEnter(e, 1)" @bind="amount" @bind:event="oninput" type="number"
+                        class="form-control form-control-lg" placeholder="Enter amount">
+                </div>
+                @* nếu như error có thông báo lỗi thì mới hiển thị *@
+                @if (!string.IsNullOrEmpty(error))
+                {
+                    <div class="alert alert-danger">
+                        @error
+                    </div>
+                }
+            </div>
+
+            <div class="modal-footer border-0">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <button class="btn btn-success px-4" @onclick="HandleDeposit">
+                    Confirm Deposit
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="withdrawModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white rounded-4">
+
+            <div class="modal-header border-0">
+                <h5 class="modal-title">Withdraw Money</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Amount ($)</label>
+                    <input @onkeydown="(e) => HandleEnter(e, 2)" @bind="amount" @bind:event="oninput" type="number"
+                        class="form-control form-control-lg" placeholder="Enter amount">
+                </div>
+
+                @if (!string.IsNullOrEmpty(error))
+                {
+                    <div class="alert alert-danger">
+                        @error
+                    </div>
+                }
+            </div>
+
+            <div class="modal-footer border-0">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <button class="btn btn-danger px-4" @onclick="HandleWithdraw">
+                    Confirm Withdraw
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@code {
+    double? amount = 0;
+
+    string error = "";
+    
+    //vì state ở cha, nên con ko biết total hiện tại do đó truyền total từ cha cho con biết
+    [Parameter] public double total {get; set;}
+
+    [Parameter] public EventCallback<double?> clickDeposit {get; set;}
+
+    [Parameter] public EventCallback<double?> clickWithdraw {get; set;}
+
+    
+    public async Task HandleDeposit(){
+        //nếu số tiền ko hợp lệ thì báo lỗi
+        if (amount <= 0)
+        {
+            error = "The amount must be greater than 0!";
+            return;
+        }
+        //nếu hợp lệ thì thực hiện
+        await clickDeposit.InvokeAsync(amount);
+        //reset giá trị, thông báo
+        amount = 0;
+        error = "";
+    }
+
+    public async Task HandleWithdraw(){
+        if (amount <= 0 || amount > total)
+        {
+            error = "The amount must be positive and not over total balance";
+            return;
+        }
+        await clickWithdraw.InvokeAsync(amount);
+        amount = 0;
+        error = "";
+    }
+
+    //hàm xử lý khi ấn phím enter
+    public async Task HandleEnter(KeyboardEventArgs e, int type)
+    {
+        if (e.Key == "Enter" && type == 1)
+        {
+            await HandleDeposit();
+        }
+        else if (e.Key == "Enter" && type == 2)
+        {
+            await HandleWithdraw();
+        }
+    }
+
+}

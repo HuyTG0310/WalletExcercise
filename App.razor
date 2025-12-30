@@ -1,0 +1,19 @@
+<CascadingAuthenticationState>
+
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="typeof(HomePageMaster)">
+           
+        </RouteView>
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+
+    <NotFound>
+        <div class="container">
+             <p>Sorry, there's nothing at this address</p>
+            <a class="btn btn-secondary" href="/store">Trang chủ</a>
+        </div>
+    </NotFound>
+ 
+</Router>
+</CascadingAuthenticationState>

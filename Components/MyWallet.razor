@@ -1,0 +1,66 @@
+@using System.Diagnostics
+
+
+<div class="wallet-card p-4 text-center text-white">
+
+    <h4 class="fw-bold">My Wallet</h4>
+
+    <div class="balance my-2">$@myWallet.total</div>
+    <div class="text-secondary mb-3">Total balance</div>
+
+    @* BUTTONS *@
+    <div class="d-flex justify-content-center gap-3 mb-4">
+        <button class="btn btn-success px-4" data-bs-toggle="modal" data-bs-target="#depositModal">Deposit</button>
+        <button class="btn btn-danger px-4" data-bs-toggle="modal" data-bs-target="#withdrawModal">Withdraw</button>
+    </div>
+
+    <h6 class="fw-bold mb-3">Transaction History</h6>
+    @* STATE NẰM Ở COMPONENT CHA *@
+    <div class="d-flex flex-column gap-2 transaction-list p-4">
+        @if (myWallet.historyTransaction.Count != 0)
+        {
+            @foreach (var t in myWallet.historyTransaction)
+            {
+                <div class="row transaction @t.type.ToLower() p-2 d-flex">
+                    <div class="col-4 text-start">@t.type</div>
+                    <div class="col-4">$@t.amount</div>
+                    <div class="col-4 text-end">@t.time</div>
+                </div>
+            }
+        }
+    </div>
+
+    
+    @* BUTTON XỬ LÝ NẰM Ở COMPONENT CON *@
+    <ModalWallet clickDeposit="ProcessDeposit" clickWithdraw="ProcessWithdraw" total="@myWallet.total" />
+
+
+</div>
+
+
+@code {
+    Wallet myWallet = new Wallet();
+
+
+    //TẠO HÀM XỬ LÝ STATE Ở CHA TRUYỀN VÀO CON
+    public async Task ProcessDeposit(double? amount)
+    {
+        myWallet.historyTransaction.Add(new Transaction
+        {
+            type = "Deposit ",
+            amount = amount
+        });
+        myWallet.Deposit(amount);
+    }
+
+
+    public async Task ProcessWithdraw(double? amount)
+    {
+        myWallet.historyTransaction.Add(new Transaction
+        {
+            type = "Withdraw",
+            amount = amount
+        });
+        myWallet.Withdraw(amount);
+    }
+}

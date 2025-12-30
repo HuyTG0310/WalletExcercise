@@ -1,0 +1,44 @@
+body {
+    background: #1f2428;
+}
+
+.wallet-card {
+    min-width: 70vw;
+    background: #2b3035;
+    border-radius: 16px;
+}
+
+.balance {
+    color: #f5c842;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.transaction {
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.deposit {
+    background: #d1f0e2;
+    color: #0f5132;
+}
+
+.withdraw {
+    background: #f8d7da;
+    color: #842029;
+}
+
+
+.transaction-list {
+    overflow-y: auto;
+    max-height: 500px;
+}
+
+@media screen and (max-width: 767px) {
+    .wallet-card {
+    min-width: 90vw;
+    background: #2b3035;
+    border-radius: 16px;
+}
+}
